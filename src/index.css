@@ -1,0 +1,320 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f3f3f3;
+  --surface: #fff6f6;
+  --surface-2: #f0efea;
+  --nav: #ffffff;
+  --text: #171a21;
+  --muted: #68707d;
+  --accent: #244b78;
+  --btn: #0f2035;
+  --btn-hover: #25496c;
+  --btn-text: #ffffff;
+  --border: #e5e7eb;
+  --sale: #c65d42;
+  --success: #268568;
+  --heading-ink: #1c1708;
+  --type-ink: #1c1708;
+  --type-glow: 234, 179, 8;
+  --type-accent: #d97706;
+  --hero-veil: 246, 243, 235;
+  --shadow-color: 23, 26, 33;
+}
+
+[data-theme="dark"] {
+  --bg: #0d1117;
+  --surface: #161d27;
+  --surface-2: #1c2530;
+  --nav: #111821;
+  --text: #f3f4f6;
+  --muted: #a0aab8;
+  --accent: #83b5e5;
+  --btn: #315d88;
+  --btn-hover: #3e6fa0;
+  --btn-text: #ffffff;
+  --border: #293342;
+  --sale: #f08a70;
+  --success: #55b99a;
+  --heading-ink: #f8f5ea;
+  --type-ink: #f8f5ea;
+  --type-glow: 250, 204, 21;
+  --type-accent: #fbbf24;
+  --hero-veil: 13, 17, 23;
+  --shadow-color: 0, 0, 0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
+  }
+
+  body {
+    min-width: 320px;
+    margin: 0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-color: var(--bg);
+    color: var(--text);
+    transition: background-color 0.4s ease, color 0.4s ease;
+  }
+
+  .font-serif {
+    font-family: Fraunces, Georgia, "Times New Roman", serif;
+    font-optical-sizing: auto;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cart-count-pop {
+  0% {
+    transform: scale(0.65);
+  }
+  65% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-image-enter {
+  from {
+    transform: scale(1.045);
+    opacity: 0.82;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.animate-caret {
+  animation: caret-blink 1s step-end infinite;
+}
+
+.type-ink {
+  color: var(--type-ink);
+  text-shadow: 0 0 26px rgba(var(--type-glow), 0.2);
+}
+
+.type-glow {
+  filter: drop-shadow(0 2px 12px rgba(var(--type-glow), 0.22));
+}
+
+/*
+ * Stable typewriter: the hidden sizer and the live text share one grid cell,
+ * so the element is always as wide as the longest word. Typing/deleting can
+ * never change the layout or push the headline onto another line.
+ */
+.typewriter {
+  display: inline-grid;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+.typewriter__sizer,
+.typewriter__text {
+  grid-area: 1 / 1;
+}
+
+.typewriter__sizer {
+  visibility: hidden;
+}
+
+.typewriter__text {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.typewriter__caret-space {
+  display: inline-block;
+  width: 3px;
+  margin-left: 0.25rem;
+}
+
+.typewriter-line {
+  min-height: 1.02em;
+}
+
+.page-enter {
+  animation: page-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.reveal-on-scroll.is-visible {
+  animation: fade-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+.hero-panel {
+  animation: page-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-image {
+  animation: hero-image-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+.hero-copy > * {
+  animation: fade-up 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-copy > *:nth-child(1) { animation-delay: 60ms; }
+.hero-copy > *:nth-child(2) { animation-delay: 120ms; }
+.hero-copy > *:nth-child(3) { animation-delay: 180ms; }
+.hero-copy > *:nth-child(4) { animation-delay: 240ms; }
+.hero-copy > *:nth-child(5) { animation-delay: 300ms; }
+
+.product-image {
+  transform: translateZ(0);
+}
+
+.product-image img {
+  will-change: transform;
+}
+
+.group:hover .product-image img {
+  transform: scale(1.045);
+}
+
+.cart-count-pop {
+  animation: cart-count-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
+.cart-control-added {
+  animation: cart-count-pop 360ms cubic-bezier(0.2, 0.8, 0.2, 1.3) both;
+}
+
+.product-image img {
+  transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.product-image:hover img {
+  transform: scale(1.055);
+}
+
+.shadow-soft {
+  box-shadow: 0 1px 2px rgba(var(--shadow-color), 0.04), 0 12px 32px -12px rgba(var(--shadow-color), 0.14);
+}
+
+.shadow-lift {
+  box-shadow: 0 2px 4px rgba(var(--shadow-color), 0.05), 0 24px 48px -18px rgba(var(--shadow-color), 0.22);
+}
+
+.ring-hairline {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text);
+}
+
+@keyframes marquee-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: inline-flex;
+  min-width: 200%;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+  }
+}
