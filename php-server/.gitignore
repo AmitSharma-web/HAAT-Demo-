@@ -1,0 +1,7 @@
+.env
+.env.local
+data/users.json
+data/otps.json
+data/orders.json
+data/rate_limits.json
+*.log

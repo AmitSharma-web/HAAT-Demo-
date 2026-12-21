@@ -83,7 +83,11 @@ function useCart() {
     })
   }, [])
 
-  return { items, quantities, itemCount, addItem, changeQuantity }
+  const clearCart = useCallback(() => {
+    setItems([])
+  }, [])
+
+  return { items, quantities, itemCount, addItem, changeQuantity, clearCart }
 }
 
 export default useCart

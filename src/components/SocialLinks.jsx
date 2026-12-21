@@ -19,12 +19,7 @@ const LINKS = [
   { label: 'LinkedIn', handle: 'Amit Sharma', href: 'https://www.linkedin.com/in/amit-sharma-820a2b2b0/', Icon: LinkedInIcon },
 ]
 
-export default function SocialLinks({ tone = 'light' }) {
-  const base =
-    tone === 'dark'
-      ? 'border-[var(--border)] bg-[var(--surface)]/5 text-[var(--text)] hover:border-[var(--sale)]/60 hover:bg-[var(--sale)] hover:text-white'
-      : 'border-[var(--border)] bg-[var(--surface)]/70 text-[var(--text)] hover:border-[var(--sale)]/60 hover:bg-[var(--sale)] hover:text-white'
-
+export default function SocialLinks() {
   return (
     <div className="flex flex-wrap gap-3">
       {LINKS.map(({ label, handle, href, Icon }) => (
@@ -34,11 +29,10 @@ export default function SocialLinks({ tone = 'light' }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${label} — ${handle}`}
-          className={`group inline-flex items-center gap-3 rounded-full border px-4 py-2.5 text-sm font-medium shadow-soft backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:shadow-lift ${base}`}
+          className="inline-flex items-center gap-2.5 rounded-xl border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[var(--marigold)] hover:bg-[var(--marigold)] hover:text-[var(--marigold-ink)]"
         >
-          <Icon className="h-5 w-5 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
-          <span>{label}</span>
-          <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">↗</span>
+          <Icon className="h-5 w-5" />
+          {label}
         </a>
       ))}
     </div>

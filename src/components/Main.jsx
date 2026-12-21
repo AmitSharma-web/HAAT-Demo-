@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CategoryList from './CategoryList.jsx'
 import CartPage from './CartPage.jsx'
 import Footer from './Footer.jsx'
@@ -11,16 +11,20 @@ import Typewriter from './Typewriter.jsx'
 import useCart from './useCart.js'
 import useProducts from '../hooks/useProducts.js'
 import useSmoothScroll, { scrollToTop } from './useSmoothScroll.js'
+import AuthPromptModal from './AuthPromptModal.jsx'
+import { useAuth } from '../context/useAuth.js'
 import ProductPage from '../pages/ProductPage.jsx'
+import ProfilePage from '../pages/ProfilePage.jsx'
 import LoginPage from '../pages/auth/LoginPage.jsx'
 import SignupPage from '../pages/auth/SignupPage.jsx'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx'
+import VerifyOtpPage from '../pages/auth/VerifyOtpPage.jsx'
 
 const FAVORITES_STORAGE_KEY = 'haat-favorites'
 const SHOP_TYPED_WORDS = ['clothes.', 'shoes.', 'watches.', 'perfumes.', 'haat.']
-const AUTH_PAGES = ['login', 'signup', 'forgot', 'reset']
-const SIMPLE_PAGES = ['home', 'shop', 'cart', ...AUTH_PAGES]
+const AUTH_PAGES = ['login', 'signup', 'forgot', 'reset', 'verify-otp']
+const SIMPLE_PAGES = ['home', 'shop', 'cart', 'profile', ...AUTH_PAGES]
 
 function readStoredValue(key, fallback, isValid) {
   try {
@@ -74,7 +78,17 @@ function Main() {
   const [search, setSearch] = useState('')
   const [route, setRoute] = useState(parseRoute)
   const { products } = useProducts()
-  const { items: cartItems, quantities, itemCount, addItem, changeQuantity } = useCart()
+  const { user } = useAuth()
+  const { items: cartItems, quantities, itemCount, addItem, changeQuantity, clearCart } = useCart()
+  const [authPromptOpen, setAuthPromptOpen] = useState(false)
+  const [toast, setToast] = useState('')
+  const toastTimerRef = useRef(null)
+
+  const showToast = useCallback((message) => {
+    setToast(message)
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = window.setTimeout(() => setToast(''), 2200)
+  }, [])
   const [favorites, setFavorites] = useState(() =>
     readStoredValue(
       FAVORITES_STORAGE_KEY,
@@ -126,6 +140,7 @@ function Main() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
+            entry.target.classList.remove('reveal-pending')
             entry.target.classList.add('is-visible')
             observer.unobserve(entry.target)
           }
@@ -162,6 +177,33 @@ function Main() {
     )
   }, [])
 
+  const guardedAddItem = useCallback(
+    (productId) => {
+      if (!user) {
+        setAuthPromptOpen(true)
+        return
+      }
+      addItem(productId)
+      const item = products.find((p) => p.id === productId)
+      showToast(item ? `Added ${item.name} to bag` : 'Added to bag')
+    },
+    [user, addItem, products, showToast],
+  )
+
+  const guardedChangeQuantity = useCallback(
+    (productId, nextQuantity) => {
+      if (!user && nextQuantity > 0) {
+        setAuthPromptOpen(true)
+        return
+      }
+      changeQuantity(productId, nextQuantity)
+      if (nextQuantity <= 0) {
+        showToast('Removed from bag')
+      }
+    },
+    [user, changeQuantity, showToast],
+  )
+
   const openProduct = useCallback(
     (id) => navigate('product', null, { id }),
     [navigate],
@@ -175,6 +217,7 @@ function Main() {
       <Header
         cartCount={itemCount}
         page={page}
+        activeCategory={activeCategory}
         onNavigate={navigate}
         search={search}
         onSearchChange={setSearch}
@@ -185,7 +228,8 @@ function Main() {
             products={products}
             cartItems={cartItems}
             onNavigate={navigate}
-            onUpdateQuantity={changeQuantity}
+            onUpdateQuantity={guardedChangeQuantity}
+            onClearCart={clearCart}
           />
         ) : page === 'product' ? (
           <ProductPage
@@ -194,8 +238,8 @@ function Main() {
             quantities={quantities}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
-            onAddToCart={addItem}
-            onUpdateQuantity={changeQuantity}
+            onAddToCart={guardedAddItem}
+            onUpdateQuantity={guardedChangeQuantity}
             onNavigate={navigate}
           />
         ) : page === 'login' ? (
@@ -206,62 +250,20 @@ function Main() {
           <ForgotPasswordPage onNavigate={navigate} />
         ) : page === 'reset' ? (
           <ResetPasswordPage token={route.token} onNavigate={navigate} />
+        ) : page === 'verify-otp' ? (
+          <VerifyOtpPage onNavigate={navigate} />
+        ) : page === 'profile' ? (
+          <ProfilePage onNavigate={navigate} />
         ) : page === 'shop' ? (
           <>
-            <section className="mx-auto max-w-7xl px-5 pt-8 sm:px-8 sm:pt-12">
-              <div className="reveal-on-scroll relative isolate overflow-hidden rounded-[2.5rem] border border-[var(--border)] bg-[var(--surface)]/70 px-6 py-12 shadow-soft sm:px-12 sm:py-16">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[color-mix(in_srgb,var(--sale)_16%,transparent)] blur-3xl"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-32 left-1/4 h-80 w-80 rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] blur-3xl"
-                />
-
-                <div className="relative flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
-                  <div className="max-w-2xl">
-                    <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/70 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)] backdrop-blur">
-                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--sale)]" />
-                      The Haat edit
-                    </span>
-
-                    <h1 className="mt-6 font-serif text-[clamp(3rem,9vw,7rem)] font-medium leading-[0.92] tracking-[-0.03em] text-[var(--heading-ink)]">
-                      <span className="block">Shop</span>
-                      <span className="typewriter-line mt-1 block">
-                        <Typewriter
-                          words={SHOP_TYPED_WORDS}
-                          textClassName="type-ink"
-                          caretClassName="bg-[var(--type-accent)]"
-                        />
-                      </span>
-                    </h1>
-
-                    <p className="mt-6 max-w-md text-sm leading-6 text-[var(--muted)] sm:text-base">
-                      Considered finds for your home, wardrobe, and everyday rituals.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                    <div className="rounded-[1.75rem] border border-[var(--border)] bg-[var(--surface)]/70 px-5 py-4 backdrop-blur sm:px-6">
-                      <p className="font-serif text-3xl font-medium leading-none text-[var(--text)]">
-                        {visibleProducts.length}
-                      </p>
-                      <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
-                        finds in view
-                      </p>
-                    </div>
-                    <div className="rounded-[1.75rem] border border-[var(--border)] bg-[var(--surface)]/70 px-5 py-4 backdrop-blur sm:px-6">
-                      <p className="font-serif text-3xl font-medium leading-none text-[var(--text)]">
-                        {activeCategory === 'All' ? 'All' : activeCategory}
-                      </p>
-                      <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
-                        category
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <section className="mx-auto max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14">
+              <h1 className="font-display text-[clamp(2.9rem,8vw,6rem)] font-extrabold leading-[0.95] tracking-[-0.04em] text-[var(--heading-ink)]">
+                <span className="mr-[0.25em] inline-block">Shop</span>
+                <Typewriter words={SHOP_TYPED_WORDS} caretClassName="bg-[var(--marigold)]" />
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-8 text-[var(--muted)]">
+                Considered finds for your home, wardrobe, and everyday rituals.
+              </p>
             </section>
             <CategoryList activeCategory={activeCategory} onCategoryChange={setActiveCategory} />
             <ProductGrid
@@ -269,30 +271,55 @@ function Main() {
               quantities={quantities}
               favorites={favorites}
               onToggleFavorite={toggleFavorite}
-              onAddToCart={addItem}
-              onUpdateQuantity={changeQuantity}
+              onAddToCart={guardedAddItem}
+              onUpdateQuantity={guardedChangeQuantity}
               onOpen={openProduct}
             />
           </>
         ) : (
           <>
-            <Hero onShop={() => navigate('shop')} />
+            <Hero
+              products={products.slice(0, 3)}
+              onShop={() => navigate('shop', 'All')}
+              onOpen={openProduct}
+            />
             <CategoryList activeCategory={activeCategory} onCategoryChange={setActiveCategory} />
             <ProductGrid
               products={visibleProducts.slice(0, 8)}
               quantities={quantities}
               favorites={favorites}
               onToggleFavorite={toggleFavorite}
-              onAddToCart={addItem}
-              onUpdateQuantity={changeQuantity}
+              onAddToCart={guardedAddItem}
+              onUpdateQuantity={guardedChangeQuantity}
               onOpen={openProduct}
               onViewAll={() => navigate('shop')}
             />
-            <PromoBanner onExplore={() => navigate('shop')} />
+            <PromoBanner onExplore={() => navigate('shop', 'All')} />
           </>
         )}
       </main>
       <Footer onNavigate={navigate} />
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 rounded-full border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-medium text-[var(--text)] shadow-lift"
+        >
+          {toast}
+        </div>
+      )}
+      <AuthPromptModal
+        open={authPromptOpen}
+        onClose={() => setAuthPromptOpen(false)}
+        onSignIn={() => {
+          setAuthPromptOpen(false)
+          navigate('login')
+        }}
+        onSignUp={() => {
+          setAuthPromptOpen(false)
+          navigate('signup')
+        }}
+      />
     </div>
   )
 }

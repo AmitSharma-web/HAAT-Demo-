@@ -34,7 +34,7 @@ export default function ScrollProgress() {
     <div className="fixed inset-x-0 top-0 z-50 h-0.5 bg-transparent">
       <div
         ref={barRef}
-        className="h-full origin-left bg-[var(--sale)]"
+        className="h-full origin-left bg-[var(--btn)]"
         style={{ transform: 'scaleX(0)' }}
       />
     </div>

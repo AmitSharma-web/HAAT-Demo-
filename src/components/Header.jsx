@@ -1,89 +1,130 @@
 import AccountMenu from './AccountMenu.jsx'
+import Icon from './Icon.jsx'
 import Marquee from './Marquee.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
 
 const navigation = [
   { label: 'Discover', page: 'home' },
-  { label: 'Shop all', page: 'shop' },
+  { label: 'Shop all', page: 'shop', category: 'All' },
   { label: 'Home', page: 'shop', category: 'Home' },
   { label: 'Fashion', page: 'shop', category: 'Fashion' },
+  { label: 'Tech', page: 'shop', category: 'Tech' },
   { label: 'Beauty', page: 'shop', category: 'Beauty' },
 ]
 
-function Header({ cartCount, page, onNavigate, search, onSearchChange }) {
+function SearchBox({ id, value, onChange, onSubmit, className }) {
+  return (
+    <form
+      role="search"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSubmit()
+      }}
+      className={`items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-[var(--muted)] transition-colors focus-within:border-[var(--accent)] ${className}`}
+    >
+      <Icon name="search" className="h-4 w-4 shrink-0" />
+      <label htmlFor={id} className="sr-only">Search products</label>
+      <input
+        id={id}
+        type="search"
+        className="w-full min-w-0 bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)]"
+        placeholder="Search the shop"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </form>
+  )
+}
+
+function Navigation({ page, activeCategory, onNavigate, className }) {
+  return (
+    <nav className={className} aria-label="Main navigation">
+      {navigation.map((item) => {
+        const active = page === item.page && (item.page !== 'shop' || item.category === activeCategory)
+        return (
+          <button
+            type="button"
+            key={item.label}
+            aria-current={active ? 'page' : undefined}
+            onClick={() => onNavigate(item.page, item.category)}
+            className={`shrink-0 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+              active
+                ? 'bg-[var(--surface-2)] text-[var(--accent)]'
+                : 'text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+            }`}
+          >
+            {item.label}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
+function Header({ cartCount, page, activeCategory, onNavigate, search, onSearchChange }) {
+  const openResults = () => onNavigate('shop')
+
   return (
     <>
       <Marquee />
-      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--nav)]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--nav)]/92 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="shrink-0 font-serif text-3xl font-semibold tracking-[-0.04em] text-[var(--text)]"
+            className="shrink-0 font-display text-3xl font-extrabold tracking-[-0.04em] text-[var(--text)]"
             aria-label="Haat home"
           >
             haat<span className="text-[var(--sale)]">.</span>
           </button>
 
-          <nav className="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
-            {navigation.map((item) => (
-              <button
-                type="button"
-                className={`relative py-1 text-sm transition-colors hover:text-[var(--accent)] ${
-                  page === item.page && (item.page === 'home' || !item.category)
-                    ? 'text-[var(--text)] after:absolute after:inset-x-0 after:-bottom-1.5 after:mx-auto after:h-px after:w-4 after:bg-[var(--accent)]'
-                    : 'text-[var(--muted)]'
-                }`}
-                onClick={() => onNavigate(item.page, item.category)}
-                key={item.label}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
+          <Navigation
+            page={page}
+            activeCategory={activeCategory}
+            onNavigate={onNavigate}
+            className="hidden items-center gap-1 lg:flex"
+          />
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <label className="hidden items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/60 px-4 py-2.5 transition-colors focus-within:border-[var(--accent)]/50 focus-within:bg-[var(--surface)] sm:flex">
-              <span aria-hidden="true" className="text-lg leading-none text-[var(--muted)]">⌕</span>
-              <span className="sr-only">Search products</span>
-              <input
-                className="w-32 bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)] focus:w-44"
-                placeholder="Search finds..."
-                value={search}
-                onChange={(event) => onSearchChange(event.target.value)}
-              />
-            </label>
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <SearchBox
+              id="search-desktop"
+              value={search}
+              onChange={onSearchChange}
+              onSubmit={openResults}
+              className="hidden w-48 sm:flex xl:w-60"
+            />
             <ThemeToggle />
             <AccountMenu onNavigate={onNavigate} />
             <button
               type="button"
               onClick={() => onNavigate('cart')}
-              className="relative flex h-10 w-10 items-center justify-center rounded-full text-[var(--text)] transition duration-300 hover:scale-105 hover:bg-[var(--surface-2)] active:scale-95"
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
               aria-label={`Shopping bag, ${cartCount} items`}
             >
-              <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-                <path d="M5 8h14l-1 12H6L5 8Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                <path d="M9 9V6a3 3 0 0 1 6 0v3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              </svg>
+              <Icon name="bag" />
               {cartCount > 0 && (
-                <span key={cartCount} className="cart-count-pop absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--sale)] px-1 text-[10px] font-bold text-white">
+                <span key={cartCount} className="cart-count-pop absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--btn)] px-1 text-[11px] font-bold text-white">
                   {cartCount}
                 </span>
               )}
             </button>
           </div>
         </div>
-        <div className="border-t border-[var(--border)] px-5 py-2 sm:hidden">
-          <label className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/60 px-4 py-2">
-            <span aria-hidden="true" className="text-lg leading-none text-[var(--muted)]">⌕</span>
-            <span className="sr-only">Search products</span>
-            <input
-              className="w-full bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--muted)]"
-              placeholder="Search finds..."
-              value={search}
-              onChange={(event) => onSearchChange(event.target.value)}
-            />
-          </label>
+
+        <div className="border-t border-[var(--border)] px-5 py-2 sm:px-8 lg:hidden">
+          <SearchBox
+            id="search-mobile"
+            value={search}
+            onChange={onSearchChange}
+            onSubmit={openResults}
+            className="mb-1 flex sm:hidden"
+          />
+          <Navigation
+            page={page}
+            activeCategory={activeCategory}
+            onNavigate={onNavigate}
+            className="-mx-2 flex gap-1 overflow-x-auto [scrollbar-width:none]"
+          />
         </div>
       </header>
     </>

@@ -32,7 +32,7 @@ export default function ThemeToggle() {
       onClick={() => setTheme(isDark ? 'light' : 'dark')}
       aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
       title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-      className="relative flex h-10 w-10 items-center justify-center rounded-full text-[var(--text)] transition duration-300 hover:scale-105 hover:bg-[var(--surface-2)] active:scale-95"
+      className="relative flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
     >
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
         {isDark ? (

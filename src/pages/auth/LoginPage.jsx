@@ -5,7 +5,7 @@ import { Alert, Field, PasswordField, SubmitButton } from './fields.jsx'
 import { isEmail } from './validation.js'
 
 function LoginPage({ onNavigate }) {
-  const { login } = useAuth()
+  const { login, setPendingVerification } = useAuth()
   const [form, setForm] = useState({ email: '', password: '', remember: true })
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
@@ -43,24 +43,21 @@ function LoginPage({ onNavigate }) {
 
   return (
     <AuthShell
-      eyebrow="Welcome back"
-      title={
-        <>
-          Good to see you<span className="text-[var(--type-accent)]">.</span>
-        </>
-      }
-      subtitle="Sign in to keep your bag, favorites, and good finds together."
+      title="Good to see you."
+      subtitle="Sign in with your password or a one-time code."
       footer={
-        <p className="text-[var(--muted)]">
-          New to Haat?{' '}
-          <button
-            type="button"
-            onClick={() => onNavigate('signup')}
-            className="font-semibold text-[var(--accent)] hover:underline"
-          >
-            Create an account
-          </button>
-        </p>
+        <div className="space-y-2 text-[var(--muted)]">
+          <p>
+            New to Haat?{' '}
+            <button
+              type="button"
+              onClick={() => onNavigate('signup')}
+              className="font-semibold text-[var(--accent)] hover:underline"
+            >
+              Create an account
+            </button>
+          </p>
+        </div>
       }
     >
       <form onSubmit={submit} noValidate className="space-y-4">
@@ -88,7 +85,7 @@ function LoginPage({ onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('forgot')}
-              className="text-[10px] font-semibold normal-case tracking-normal text-[var(--accent)] hover:underline"
+              className="text-sm font-semibold text-[var(--accent)] hover:underline"
             >
               Forgot password?
             </button>
@@ -106,6 +103,19 @@ function LoginPage({ onNavigate }) {
         </label>
 
         <SubmitButton loading={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</SubmitButton>
+
+        <button
+          type="button"
+          onClick={() => {
+            setPendingVerification(
+              form.email.trim() ? { channel: 'email', target: form.email.trim() } : null,
+            )
+            onNavigate('verify-otp')
+          }}
+          className="btn btn-quiet w-full"
+        >
+          Use a one-time code instead
+        </button>
       </form>
     </AuthShell>
   )

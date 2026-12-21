@@ -1,32 +1,35 @@
 # Haat
 
-A warm, editorial storefront for thoughtful finds — React + Vite + Tailwind on
-the front, Express + MongoDB + Redis on the back.
+A bright market-stall storefront for thoughtful finds — React + Vite + Tailwind on
+the front, Express + MySQL on the back.
 
 - **Frontend:** React 19, Vite 8, Tailwind CSS v4, Lenis smooth scroll
-- **Backend:** Express 5, Mongoose, Redis cache, JWT auth in httpOnly cookies
-- **Database:** MongoDB Atlas (free tier) · **Cache:** Upstash Redis (free tier)
+- **Backend:** Express 5, mysql2, optional Redis cache, JWT auth in httpOnly cookies
+- **Database:** MySQL 8 · **Cache:** Redis (optional, set `REDIS_URL`)
 
 ## What's inside
 
 - Home, shop, cart, and full product detail pages (`#/product/:id`)
-- Login, signup, forgot-password, and reset-password flows
-- Password reset link in development is printed to the server console and shown
-  in the UI (no SMTP needed)
-- Products served from MongoDB with Redis cache-aside caching; the storefront
+- Login, signup, one-time codes by email or SMS, and password reset
+- Password reset links sent by email
+- Products served from MySQL; the storefront
   falls back to the local catalog if the API is offline
 - Cart and favorites persist in `localStorage`
 - Dark / light theme with a theme-aware typewriter headline
 
 ## Quick start
 
-### 1. Create the free databases
+### 1. Create the MySQL user
 
-**MongoDB Atlas** → create a free **M0** cluster, add a database user, allow your
-IP (or `0.0.0.0/0` for local dev), then copy the `mongodb+srv://...` string and
-add `/haat` before the `?`.
+Open **MySQL Workbench**, connect as `root`, and run this once. Replace
+`YOUR_PASSWORD` with a password you choose:
 
-**Upstash Redis** → create a free Redis database and copy the `rediss://...` URL.
+```sql
+CREATE USER 'haat'@'localhost' IDENTIFIED BY 'YOUR_PASSWORD';
+GRANT ALL PRIVILEGES ON haat.* TO 'haat'@'localhost';
+```
+
+The app logs in as this user, so it can only reach the `haat` database.
 
 ### 2. Configure the API
 
@@ -38,8 +41,10 @@ Copy-Item .env.example .env
 Edit `server/.env`:
 
 ```env
-MONGODB_URI=mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/haat?retryWrites=true&w=majority
-REDIS_URL=rediss://default:PASSWORD@your-endpoint.upstash.io:6379
+MYSQL_USER=haat
+MYSQL_PASSWORD=YOUR_PASSWORD
+SMTP_USER=you@gmail.com
+SMTP_PASS=your-app-password
 JWT_SECRET=<long random string>
 CLIENT_URL=http://localhost:5173
 ```
@@ -92,22 +97,53 @@ Convenience scripts from the project root:
 
 ```powershell
 npm run server:install   # install API dependencies
-npm run seed             # seed products into MongoDB
+npm run seed             # create the MySQL tables and products
 npm run server           # start the API
 ```
+
+## Real email and SMS codes, free
+
+Both are off until you add your own credentials to `server/.env`. Codes are only
+ever delivered by email or SMS: never shown in the app, returned by the API, or
+logged. Without email set up, signup is refused instead.
+
+**Email (Gmail, about 500 a day):** turn on 2-Step Verification, create an
+[App Password](https://myaccount.google.com/apppasswords), then set `SMTP_USER`
+and `SMTP_PASS`. Test it from the `server` folder:
+
+```powershell
+npm run test:email -- you@gmail.com
+```
+
+**Mobile (your own Android phone):** install
+[SMS Gateway for Android](https://sms-gate.app), turn on **Cloud Server**, tap
+**Start Service**, then set `SMS_PROVIDER=android`, `SMS_GATEWAY_USER` and
+`SMS_GATEWAY_PASS`. Texts go out from that phone's SIM, so it must stay online and
+your SIM plan's SMS limit applies. Test it:
+
+```powershell
+npm run test:sms -- 9876543210
+```
+
+Codes last 10 minutes, work once, allow 5 tries and 5 sends, and have a 30 second
+resend wait. Numbers without a country code are treated as Indian (`+91`); change
+that with `DEFAULT_COUNTRY_CODE`.
 
 ## API
 
 | Method | Path | Notes |
 | --- | --- | --- |
 | GET | `/api/health` | Service check |
-| POST | `/api/auth/signup` | `{ name, email, password }` |
+| POST | `/api/auth/signup` | `{ name, email, phone?, verifyChannel?, password }` → sends a code |
+| POST | `/api/auth/otp/send` | `{ channel: "email" or "phone", target }` |
+| POST | `/api/auth/otp/verify` | `{ channel, target, code }` → signs in |
+| GET | `/api/auth/smtp-status` | Which channels are configured |
 | POST | `/api/auth/login` | `{ email, password, remember }` |
 | POST | `/api/auth/logout` | Clears the cookie |
 | GET | `/api/auth/me` | Current user |
 | PATCH | `/api/auth/me` | `{ name }` |
 | POST | `/api/auth/change-password` | `{ currentPassword, newPassword }` |
-| POST | `/api/auth/forgot-password` | `{ email }` → dev reset link |
+| POST | `/api/auth/forgot-password` | `{ email }` → emails a reset link |
 | POST | `/api/auth/reset-password` | `{ token, password }` |
 | GET | `/api/products` | `search`, `category`, `sort`, `page`, `limit` |
 | GET | `/api/products/:idOrSlug` | Product detail |
@@ -138,4 +174,4 @@ server/
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
 | `npm run server` | API with `node --watch` |
-| `npm run seed` | Upsert the catalog into MongoDB and flush caches |
+| `npm run seed` | Create the MySQL database, tables and products |

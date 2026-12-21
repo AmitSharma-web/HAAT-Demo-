@@ -52,7 +52,6 @@ function ResetPasswordPage({ token, onNavigate }) {
   if (!token) {
     return (
       <AuthShell
-        eyebrow="Password help"
         title="This link is incomplete."
         subtitle="The reset token is missing. Request a fresh link to continue."
       >
@@ -61,7 +60,7 @@ function ResetPasswordPage({ token, onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate('forgot')}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--btn)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-text)] transition hover:bg-[var(--btn-hover)]"
+            className="btn btn-primary"
           >
             Request a new link <span aria-hidden="true">→</span>
           </button>
@@ -73,12 +72,7 @@ function ResetPasswordPage({ token, onNavigate }) {
   if (done) {
     return (
       <AuthShell
-        eyebrow="All set"
-        title={
-          <>
-            Password updated<span className="text-[var(--type-accent)]">.</span>
-          </>
-        }
+        title="Password updated."
         subtitle="Your new password is ready. Sign in to pick up where you left off."
       >
         <div className="space-y-4">
@@ -86,7 +80,7 @@ function ResetPasswordPage({ token, onNavigate }) {
           <button
             type="button"
             onClick={() => onNavigate('login')}
-            className="inline-flex items-center gap-2 rounded-full bg-[var(--btn)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-text)] transition hover:bg-[var(--btn-hover)]"
+            className="btn btn-primary"
           >
             Sign in <span aria-hidden="true">→</span>
           </button>
@@ -97,12 +91,7 @@ function ResetPasswordPage({ token, onNavigate }) {
 
   return (
     <AuthShell
-      eyebrow="Choose a new password"
-      title={
-        <>
-          A fresh start<span className="text-[var(--type-accent)]">.</span>
-        </>
-      }
+      title="A fresh start."
       subtitle="Pick something strong — at least 8 characters with upper and lowercase letters and a number."
       footer={
         <p className="text-[var(--muted)]">

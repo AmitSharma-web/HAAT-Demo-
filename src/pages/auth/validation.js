@@ -20,6 +20,11 @@ export function passwordStrength(password) {
 
 export const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value).trim())
 
+export const isPhone = (value) => {
+  const cleaned = String(value).trim().replace(/[\s()-]/g, '')
+  return /^\+?\d{7,15}$/.test(cleaned)
+}
+
 export function validatePassword(value) {
   if (value.length < 8) return 'Use at least 8 characters.'
   if (!/[a-z]/.test(value)) return 'Add a lowercase letter.'

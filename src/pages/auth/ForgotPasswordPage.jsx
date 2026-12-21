@@ -32,23 +32,9 @@ function ForgotPasswordPage({ onNavigate }) {
     }
   }
 
-  const resetToken = (() => {
-    if (!result?.devResetUrl) return ''
-    try {
-      return new URL(result.devResetUrl).hash.split('token=')[1] ?? ''
-    } catch {
-      return ''
-    }
-  })()
-
   return (
     <AuthShell
-      eyebrow="Password help"
-      title={
-        <>
-          Let’s get you back in<span className="text-[var(--type-accent)]">.</span>
-        </>
-      }
+      title="Let’s get you back in."
       subtitle="Enter the email on your account and we’ll send a link to reset your password."
       footer={
         <p className="text-[var(--muted)]">
@@ -66,30 +52,6 @@ function ForgotPasswordPage({ onNavigate }) {
       {result ? (
         <div className="space-y-4">
           <Alert tone="success">{result.message}</Alert>
-
-          {result.devResetUrl && (
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">
-                Development mode
-              </p>
-              <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-                No email was sent. Use the link below to reset the password — it expires in 15
-                minutes.
-              </p>
-              {resetToken && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('reset', null, { token: resetToken })}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--btn)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-text)] transition hover:bg-[var(--btn-hover)]"
-                >
-                  Open reset link <span aria-hidden="true">→</span>
-                </button>
-              )}
-              <code className="mt-3 block break-all rounded-xl bg-[var(--surface)] p-3 text-[11px] leading-5 text-[var(--muted)]">
-                {result.devResetUrl}
-              </code>
-            </div>
-          )}
 
           <button
             type="button"

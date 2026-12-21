@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { passwordStrength } from './validation.js'
 
 const inputBase =
-  'w-full rounded-2xl border bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)] outline-none transition placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:ring-4 focus:ring-[var(--accent)]/10 disabled:cursor-not-allowed disabled:opacity-60'
+  'w-full rounded-xl border bg-[var(--bg)] px-4 py-3 text-base text-[var(--text)] outline-none transition placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:ring-4 focus:ring-[var(--accent)]/15 disabled:cursor-not-allowed disabled:opacity-60'
 
 export function Field({
   label,
@@ -20,7 +20,7 @@ export function Field({
 }) {
   return (
     <label htmlFor={id} className="block">
-      <span className="mb-1.5 flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+      <span className="mb-1.5 flex items-baseline justify-between gap-2 text-sm font-semibold text-[var(--text)]">
         <span>{label}</span>
         {hint}
       </span>
@@ -39,7 +39,7 @@ export function Field({
         className={`${inputBase} ${error ? 'border-[var(--sale)]' : 'border-[var(--border)]'}`}
       />
       {error && (
-        <span id={`${id}-error`} className="mt-1.5 block text-xs text-[var(--sale)]">
+        <span id={`${id}-error`} className="mt-1.5 block text-sm text-[var(--sale)]">
           {error}
         </span>
       )}
@@ -63,7 +63,7 @@ export function PasswordField({
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]"
+        className="mb-1.5 flex items-baseline justify-between gap-2 text-sm font-semibold text-[var(--text)]"
       >
         <span>{label}</span>
         {hint}
@@ -92,7 +92,7 @@ export function PasswordField({
         </button>
       </div>
       {error && (
-        <span id={`${id}-error`} className="mt-1.5 block text-xs text-[var(--sale)]">
+        <span id={`${id}-error`} className="mt-1.5 block text-sm text-[var(--sale)]">
           {error}
         </span>
       )}
@@ -126,7 +126,7 @@ export function Alert({ tone = 'error', children }) {
       : 'border-[color-mix(in_srgb,var(--sale)_40%,transparent)] bg-[color-mix(in_srgb,var(--sale)_10%,transparent)] text-[var(--sale)]'
 
   return (
-    <div role="alert" className={`rounded-2xl border px-4 py-3 text-sm ${styles}`}>
+    <div role="alert" className={`rounded-xl border px-4 py-3 text-sm ${styles}`}>
       {children}
     </div>
   )
@@ -137,7 +137,7 @@ export function SubmitButton({ loading, children, className = '' }) {
     <button
       type="submit"
       disabled={loading}
-      className={`inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--btn)] px-6 py-3.5 text-sm font-semibold text-[var(--btn-text)] shadow-soft transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--btn-hover)] hover:shadow-lift active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`btn btn-primary w-full ${className}`}
     >
       {loading && (
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
@@ -161,7 +161,7 @@ export function StrengthMeter({ password }) {
           />
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-[var(--muted)]">
+      <p className="mt-1 text-sm text-[var(--muted)]">
         Password strength: <span className="font-medium text-[var(--text)]">{label}</span>
       </p>
     </div>

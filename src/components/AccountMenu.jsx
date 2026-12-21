@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Icon from './Icon.jsx'
 import { useAuth } from '../context/useAuth.js'
 
 function initials(name = '') {
@@ -11,7 +12,7 @@ function initials(name = '') {
 }
 
 function AccountMenu({ onNavigate }) {
-  const { user, loading, logout } = useAuth()
+  const { user, loading, logout, setPendingVerification } = useAuth()
   const [open, setOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const wrapRef = useRef(null)
@@ -43,7 +44,7 @@ function AccountMenu({ onNavigate }) {
       <button
         type="button"
         onClick={() => onNavigate('login')}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/60 px-3 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]/50 hover:bg-[var(--surface)] sm:px-4"
+        className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--text)] transition hover:border-[var(--accent)]/50 hover:bg-[var(--surface)] sm:px-4"
       >
         <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4" aria-hidden="true">
           <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" strokeWidth="1.6" />
@@ -74,9 +75,9 @@ function AccountMenu({ onNavigate }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account menu for ${user.name}`}
-        className="flex h-10 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/60 pl-1 pr-2 transition hover:border-[var(--accent)]/50 hover:bg-[var(--surface)] sm:pr-3"
+        className="flex h-10 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-1 pr-2 transition hover:border-[var(--accent)]/50 hover:bg-[var(--surface)] sm:pr-3"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--btn)] text-[11px] font-semibold text-[var(--btn-text)]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--feature)] text-[11px] font-semibold text-white">
           {initials(user.name) || 'H'}
         </span>
         <span className="hidden max-w-24 truncate text-sm font-medium text-[var(--text)] sm:inline">
@@ -93,11 +94,33 @@ function AccountMenu({ onNavigate }) {
       {open && user && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+0.6rem)] z-50 w-64 overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-lift"
+          className="absolute right-0 top-[calc(100%+0.6rem)] z-50 w-64 overflow-hidden pop-in rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-lift"
         >
           <div className="border-b border-[var(--border)] bg-[var(--surface-2)]/60 px-5 py-4">
             <p className="truncate text-sm font-semibold text-[var(--text)]">{user.name}</p>
             <p className="mt-0.5 truncate text-xs text-[var(--muted)]">{user.email}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5 text-sm font-semibold">
+              <span
+                className={`rounded-full px-2 py-0.5 ${
+                  user.emailVerified
+                    ? 'bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-[var(--success)]'
+                    : 'bg-[var(--surface)] text-[var(--muted)]'
+                }`}
+              >
+                {user.emailVerified ? 'Email verified' : 'Email unverified'}
+              </span>
+              {user.phone && (
+                <span
+                  className={`rounded-full px-2 py-0.5 ${
+                    user.phoneVerified
+                      ? 'bg-[color-mix(in_srgb,var(--success)_15%,transparent)] text-[var(--success)]'
+                      : 'bg-[var(--surface)] text-[var(--muted)]'
+                  }`}
+                >
+                  {user.phoneVerified ? 'Mobile verified' : 'Mobile unverified'}
+                </span>
+              )}
+            </div>
           </div>
           <div className="p-2">
             <button
@@ -105,11 +128,44 @@ function AccountMenu({ onNavigate }) {
               role="menuitem"
               onClick={() => {
                 setOpen(false)
+                onNavigate('profile')
+              }}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
+            >
+              <Icon name="user" className="h-[18px] w-[18px]" />
+              My Profile & Orders
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                setPendingVerification(
+                  user.emailVerified
+                    ? { channel: 'phone', target: user.phone }
+                    : { channel: 'email', target: user.email },
+                )
+                onNavigate('verify-otp')
+              }}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
+            >
+              <Icon name="shield" className="h-[18px] w-[18px]" />
+              {!user.emailVerified
+                ? 'Verify your email'
+                : user.phoneVerified
+                  ? 'Change mobile number'
+                  : 'Verify your mobile'}
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
                 onNavigate('cart')
               }}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
             >
-              <span aria-hidden="true" className="text-base">🛍</span>
+              <Icon name="bag" className="h-[18px] w-[18px]" />
               Your bag
             </button>
             <button
@@ -119,9 +175,9 @@ function AccountMenu({ onNavigate }) {
                 setOpen(false)
                 onNavigate('shop')
               }}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--text)] transition hover:bg-[var(--surface-2)]"
             >
-              <span aria-hidden="true" className="text-base">✳</span>
+              <Icon name="grid" className="h-[18px] w-[18px]" />
               Keep browsing
             </button>
             <button
@@ -129,9 +185,9 @@ function AccountMenu({ onNavigate }) {
               role="menuitem"
               onClick={handleSignOut}
               disabled={signingOut}
-              className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-sm text-[var(--sale)] transition hover:bg-[color-mix(in_srgb,var(--sale)_10%,transparent)] disabled:opacity-60"
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-[var(--sale)] transition hover:bg-[color-mix(in_srgb,var(--sale)_10%,transparent)] disabled:opacity-60"
             >
-              <span aria-hidden="true" className="text-base">↩</span>
+              <Icon name="signout" className="h-[18px] w-[18px]" />
               {signingOut ? 'Signing out…' : 'Sign out'}
             </button>
           </div>

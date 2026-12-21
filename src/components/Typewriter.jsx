@@ -53,7 +53,7 @@ export default function Typewriter({
   }, [text, deleting, wordIndex, words, typeSpeed, deleteSpeed, holdTime])
 
   return (
-    <span className={`typewriter type-glow ${textClassName}`}>
+    <span className={`typewriter ${textClassName}`}>
       <span className="typewriter__sizer" aria-hidden="true">
         {longest}
         <span className="typewriter__caret-space" />

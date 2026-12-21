@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ProductCard from '../components/ProductCard.jsx'
+import Icon from '../components/Icon.jsx'
 import QuantityControl from '../components/QuantityControl.jsx'
 import { api } from '../lib/api.js'
 
@@ -122,7 +123,7 @@ function ProductPage({
     return (
       <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
         <div className="grid gap-10 lg:grid-cols-2">
-          <div className="aspect-[4/4.4] animate-pulse rounded-[2rem] bg-[var(--surface-2)]" />
+          <div className="aspect-[4/4.4] animate-pulse rounded-3xl bg-[var(--surface-2)]" />
           <div className="space-y-4">
             <div className="h-4 w-24 animate-pulse rounded-full bg-[var(--surface-2)]" />
             <div className="h-12 w-3/4 animate-pulse rounded-2xl bg-[var(--surface-2)]" />
@@ -138,10 +139,8 @@ function ProductPage({
   if (!product) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 text-center sm:px-8">
-        <p className="text-4xl text-[var(--sale)]" aria-hidden="true">
-          ✳
-        </p>
-        <h1 className="mt-4 font-serif text-4xl font-medium text-[var(--text)]">
+        <Icon name="search" className="mx-auto h-12 w-12 text-[var(--accent)]" />
+        <h1 className="mt-4 font-display text-4xl font-bold text-[var(--text)]">
           We couldn’t find that find.
         </h1>
         <p className="mt-3 text-sm text-[var(--muted)]">
@@ -150,7 +149,7 @@ function ProductPage({
         <button
           type="button"
           onClick={() => onNavigate('shop')}
-          className="mt-7 rounded-full bg-[var(--btn)] px-7 py-3.5 text-sm font-semibold text-[var(--btn-text)] shadow-soft transition hover:-translate-y-0.5 hover:bg-[var(--btn-hover)]"
+          className="mt-7 btn btn-primary"
         >
           Back to the shop
         </button>
@@ -208,7 +207,7 @@ function ProductPage({
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
         <div className="reveal-on-scroll">
-          <div className="relative overflow-hidden rounded-[2rem] bg-[var(--surface-2)] ring-hairline">
+          <div className="relative overflow-hidden rounded-3xl bg-[var(--surface-2)] ring-hairline">
             <img
               src={product.image}
               alt={product.name}
@@ -216,7 +215,7 @@ function ProductPage({
               style={{ objectPosition: activeView.position }}
             />
             {product.badge && (
-              <span className="absolute left-4 top-4 rounded-full bg-[var(--surface)]/85 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text)] backdrop-blur">
+              <span className="absolute left-4 top-4 rounded-lg bg-[var(--marigold)] px-3 py-1.5 text-sm font-bold text-[var(--marigold-ink)]">
                 {product.badge}
               </span>
             )}
@@ -225,11 +224,11 @@ function ProductPage({
               onClick={() => onToggleFavorite(product.id)}
               aria-label={isFavorite ? `Remove ${product.name} from favorites` : `Add ${product.name} to favorites`}
               aria-pressed={isFavorite}
-              className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface)]/85 text-xl backdrop-blur transition hover:scale-105 ${
+              className={`absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--surface)] transition hover:scale-110 active:scale-90 ${
                 isFavorite ? 'text-[var(--sale)]' : 'text-[var(--text)]'
               }`}
             >
-              {isFavorite ? '♥' : '♡'}
+              <Icon name="heart" filled={isFavorite} />
             </button>
           </div>
 
@@ -259,10 +258,10 @@ function ProductPage({
         </div>
 
         <div className="reveal-on-scroll">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
+          <p className="text-sm font-semibold text-[var(--accent)]">
             {product.category}
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-medium leading-[1.02] tracking-[-0.02em] text-[var(--heading-ink)] sm:text-5xl">
+          <h1 className="mt-3 font-display text-4xl font-bold leading-[1.02] tracking-[-0.02em] text-[var(--heading-ink)] sm:text-5xl">
             {product.name}
           </h1>
 
@@ -273,7 +272,7 @@ function ProductPage({
           <p className="mt-4 text-sm leading-6 text-[var(--muted)] sm:text-base">{product.description}</p>
 
           <div className="mt-6 flex flex-wrap items-end gap-3">
-            <p className="font-serif text-3xl font-medium text-[var(--text)]">${price.toFixed(2)}</p>
+            <p className="font-display text-3xl font-bold text-[var(--text)]">${price.toFixed(2)}</p>
             {discount > 0 && (
               <>
                 <p className="text-sm text-[var(--muted)] line-through">${mrp.toFixed(2)}</p>
@@ -303,43 +302,43 @@ function ProductPage({
               <button
                 type="button"
                 onClick={addToBag}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--btn)] px-6 py-3.5 text-sm font-semibold text-[var(--btn-text)] shadow-soft transition duration-300 hover:-translate-y-0.5 hover:bg-[var(--btn-hover)] hover:shadow-lift active:translate-y-0"
+                className="btn btn-primary flex-1 whitespace-nowrap"
               >
-                {added ? 'Added to bag ✓' : 'Add to bag +'}
+                {added ? 'Added to bag' : 'Add to bag'}
               </button>
             )}
 
             <button
               type="button"
               onClick={buyNow}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-6 py-3.5 text-sm font-semibold text-[var(--text)] transition duration-300 hover:-translate-y-0.5 hover:border-[var(--accent)]/50 hover:shadow-soft"
+              className="btn btn-marigold flex-1 whitespace-nowrap"
             >
-              Buy now <span aria-hidden="true">→</span>
+              Buy now
             </button>
 
             <button
               type="button"
               onClick={() => onToggleFavorite(product.id)}
               aria-pressed={isFavorite}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 py-3.5 text-sm font-medium text-[var(--muted)] transition hover:border-[var(--sale)]/40 hover:text-[var(--sale)]"
+              className="btn btn-quiet whitespace-nowrap"
             >
-              {isFavorite ? '♥ Saved' : '♡ Save'}
+              <Icon name="heart" filled={isFavorite} /> {isFavorite ? 'Saved' : 'Save'}
             </button>
           </div>
 
           <div className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 p-4">
+            <div className="card p-4">
               <p className="text-sm font-semibold text-[var(--text)]">Free delivery over $75</p>
               <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Ships in 2–4 working days.</p>
             </div>
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 p-4">
+            <div className="card p-4">
               <p className="text-sm font-semibold text-[var(--text)]">Easy 14-day returns</p>
               <p className="mt-1 text-xs leading-5 text-[var(--muted)]">Changed your mind? Send it back.</p>
             </div>
           </div>
 
           <div className="mt-8">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--muted)]">
+            <h2 className="text-sm font-semibold text-[var(--muted)]">
               Why you’ll love it
             </h2>
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -384,10 +383,7 @@ function ProductPage({
         <section className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
-                You may also like
-              </p>
-              <h2 className="mt-2 font-serif text-3xl font-medium tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
                 More from {product.category}
               </h2>
             </div>
@@ -403,7 +399,7 @@ function ProductPage({
             </button>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((entry, index) => (
               <ProductCard
                 key={entry.id}
@@ -429,7 +425,7 @@ function ProductPage({
             </p>
             <p className="truncate text-sm font-medium text-[var(--text)]">{product.name}</p>
           </div>
-          <p className="font-serif text-lg font-medium text-[var(--text)]">${price.toFixed(2)}</p>
+          <p className="font-display text-lg font-medium text-[var(--text)]">${price.toFixed(2)}</p>
           {quantity > 0 ? (
             <QuantityControl
               quantity={quantity}
@@ -442,9 +438,9 @@ function ProductPage({
             <button
               type="button"
               onClick={addToBag}
-              className="shrink-0 rounded-full bg-[var(--btn)] px-5 py-2.5 text-sm font-semibold text-[var(--btn-text)]"
+              className="btn btn-primary shrink-0 px-4 py-2.5 text-sm"
             >
-              {added ? 'Added ✓' : 'Add to bag'}
+              {added ? 'Added' : 'Add to bag'}
             </button>
           )}
         </div>
